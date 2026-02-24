@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="uk">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>RxJS Interactive Demo</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="css/styles.css" />
+        <!-- RxJS UMD (provides global `rxjs` object used by all JS modules) -->
+        <script src="https://unpkg.com/rxjs@7.8.2/dist/bundles/rxjs.umd.min.js"></script>
+    </head>
+    <body>
+        <!-- ===================== HEADER ===================== -->
+        <header>
+            <h1>⚡ RxJS Interactive Demo</h1>
+            <p>Інтерактивний майданчик для вивчення RxJS операторів</p>
+        </header>
+
+        <!-- ===================== TABS ===================== -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="search">🔍 Autocomplete</button>
+            <button class="tab-btn" data-tab="operators">🔧 Оператори</button>
+            <button class="tab-btn" data-tab="subjects">📡 Subject / BehaviorSubject</button>
+            <button class="tab-btn" data-tab="streams">🎯 Потоки</button>
+        </div>
+
+        <!-- ===================== TAB: SEARCH ===================== -->
+        <div class="panel active" id="tab-search">
+            <div class="card">
+                <h2>🔍 Search Autocomplete <span class="badge">debounceTime + switchMap</span></h2>
+                <p class="desc">
+                    Демонструє <code style="color: var(--accent2)">debounceTime(300)</code> +
+                    <code style="color: var(--accent2)">distinctUntilChanged()</code> +
+                    <code style="color: var(--accent2)">switchMap</code> +
+                    <code style="color: var(--accent2)">catchError</code>.<br />
+                    Введіть слово (спробуйте: <b>apple</b>, <b>sony</b>, <b>ERROR</b>)
+                </p>
+                <input type="text" id="searchInput" placeholder="Введіть запит…" autocomplete="off" />
+                <div class="search-status" id="searchStatus">Очікування введення…</div>
+                <div class="results-list" id="resultsList"></div>
+            </div>
+        </div>
+
+        <!-- ===================== TAB: OPERATORS ===================== -->
+        <div class="panel" id="tab-operators">
+            <div class="card">
+                <h2>🔧 Оператори в дії</h2>
+                <p class="desc">Натисніть «Запустити» щоб побачити результат оператора в реальному часі.</p>
+
+                <div class="op-grid">
+                    <div class="op-card">
+                        <h3>map(x =&gt; x * 2)</h3>
+                        <p>Трансформує кожне значення потоку</p>
+                        <button class="op-btn" onclick="runMap()">▶ Запустити</button>
+                        <div class="op-output" id="out-map">—</div>
+                    </div>
+
+                    <div class="op-card">
+                        <h3>filter(x =&gt; x % 2 === 0)</h3>
+                        <p>Пропускає тільки парні значення</p>
+                        <button class="op-btn" onclick="runFilter()">▶ Запустити</button>
+                        <div class="op-output" id="out-filter">—</div>
+                    </div>
+
+                    <div class="op-card">
+                        <h3>take(3)</h3>
+                        <p>Бере тільки перші N значень, потім завершує</p>
+                        <button class="op-btn" onclick="runTake()">▶ Запустити</button>
+                        <div class="op-output" id="out-take">—</div>
+                    </div>
+
+                    <div class="op-card">
+                        <h3>scan(acc, x =&gt; acc + x)</h3>
+                        <p>Накопичує значення (як reduce, але по ходу)</p>
+                        <button class="op-btn" onclick="runScan()">▶ Запустити</button>
+                        <div class="op-output" id="out-scan">—</div>
+                    </div>
+
+                    <div class="op-card">
+                        <h3>mergeMap (паралельно)</h3>
+                        <p>Запускає кілька внутрішніх стрімів паралельно</p>
+                        <button class="op-btn" onclick="runMergeMap()">▶ Запустити</button>
+                        <div class="op-output" id="out-mergeMap">—</div>
+                    </div>
+
+                    <div class="op-card">
+                        <h3>catchError</h3>
+                        <p>Перехоплює помилку і повертає запасний стрім</p>
+                        <button class="op-btn" onclick="runCatchError()">▶ Запустити</button>
+                        <div class="op-output" id="out-catchError">—</div>
+                    </div>
+
+                    <div class="op-card">
+                        <h3>combineLatest</h3>
+                        <p>Комбінує останні значення кількох стрімів</p>
+                        <button class="op-btn" onclick="runCombineLatest()">▶ Запустити</button>
+                        <div class="op-output" id="out-combineLatest">—</div>
+                    </div>
+
+                    <div class="op-card">
+                        <h3>startWith</h3>
+                        <p>Починає стрім з початкового значення</p>
+                        <button class="op-btn" onclick="runStartWith()">▶ Запустити</button>
+                        <div class="op-output" id="out-startWith">—</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== TAB: SUBJECTS ===================== -->
+        <div class="panel" id="tab-subjects">
+            <div class="card">
+                <h2>📡 Subject &amp; BehaviorSubject</h2>
+                <p class="desc">
+                    <b>Subject</b> — мультикаст, підписники отримують тільки <em>майбутні</em> значення.<br />
+                    <b>BehaviorSubject</b> — зберігає останнє значення, нові підписники отримають його одразу.
+                </p>
+
+                <div class="subject-grid">
+                    <!-- Subject -->
+                    <div class="subject-box">
+                        <h3>Subject&lt;string&gt;</h3>
+                        <div class="emit-row">
+                            <input class="emit-input" id="subjectInput" type="text" placeholder="Значення…" />
+                            <button class="emit-btn" onclick="emitSubject()">Emit</button>
+                        </div>
+                        <div class="subject-actions">
+                            <button class="op-btn" onclick="addSubjectSub()">+ Підписник</button>
+                            <button
+                                class="op-btn"
+                                onclick="clearSubjectLog()"
+                                style="border-color: var(--muted); color: var(--muted)"
+                            >
+                                Очистити
+                            </button>
+                        </div>
+                        <div class="event-log" id="subjectLog">
+                            <div class="empty-state">Натисніть «+ Підписник» і відправте значення</div>
+                        </div>
+                    </div>
+
+                    <!-- BehaviorSubject -->
+                    <div class="subject-box">
+                        <h3>BehaviorSubject&lt;string&gt;</h3>
+                        <div class="emit-row">
+                            <input class="emit-input" id="bsInput" type="text" placeholder="Значення…" />
+                            <button class="emit-btn" onclick="emitBS()">Emit</button>
+                        </div>
+                        <div class="subject-actions">
+                            <button class="op-btn" onclick="addBSSub()">+ Підписник</button>
+                            <button
+                                class="op-btn"
+                                onclick="clearBSLog()"
+                                style="border-color: var(--muted); color: var(--muted)"
+                            >
+                                Очистити
+                            </button>
+                        </div>
+                        <div class="event-log" id="bsLog">
+                            <div class="empty-state">Натисніть «+ Підписник» — отримає поточне значення одразу</div>
+                        </div>
+                        <div class="subject-meta">
+                            Поточне значення:
+                            <span
+                                id="bsCurrentVal"
+                                style="color: var(--yellow); font-family: 'JetBrains Mono', monospace"
+                                >"start"</span
+                            >
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== TAB: STREAMS ===================== -->
+        <div class="panel" id="tab-streams">
+            <div class="card">
+                <h2>🎯 Візуалізація потоків</h2>
+                <p class="desc">
+                    Запустить три паралельні стріми — спостерігайте за мармуровими кульками в реальному часі.
+                </p>
+
+                <div class="stream-controls">
+                    <button class="ctrl-btn primary" onclick="startStreams()">▶ Старт</button>
+                    <button class="ctrl-btn danger" onclick="stopStreams()">■ Стоп</button>
+                </div>
+
+                <div class="marble-row">
+                    <div class="marble-label">interval(600)</div>
+                    <div class="marble-track" id="track-a"></div>
+                </div>
+                <div class="marble-row">
+                    <div class="marble-label">interval(1000)</div>
+                    <div class="marble-track" id="track-b"></div>
+                </div>
+                <div class="marble-row">
+                    <div class="marble-label">map(x*2)</div>
+                    <div class="marble-track" id="track-c"></div>
+                </div>
+
+                <div
+                    class="op-output"
+                    id="streamLog"
+                    style="max-height: 120px; overflow-y: auto; margin-top: 16px"
+                ></div>
+            </div>
+        </div>
+
+        <!-- Entry point (type=module enables ES imports) -->
+        <script type="module" src="js/main.js"></script>
+    </body>
+</html>
